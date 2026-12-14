@@ -104,61 +104,78 @@
         </p>
     </div>
 
-    <audio id="phonkAudio" src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" preload="auto" loop playsinline></audio>
+    <audio id="sound1" src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" preload="auto" loop playsinline></audio>
+    <audio id="sound2" src="https://www.myinstants.com/media/sounds/bomboclat-wallahi-phonk.mp3" preload="auto" loop playsinline></audio>
+    <audio id="sound3" src="https://www.myinstants.com/media/sounds/papa-frita.mp3" preload="auto" loop playsinline></audio>
 
     <script>
-        const audio = document.getElementById("phonkAudio");
+        const sounds = [
+            document.getElementById("sound1"),
+            document.getElementById("sound2"),
+            document.getElementById("sound3")
+        ];
         const diagBtn = document.getElementById("diagBtn");
         const statusFooter = document.getElementById("statusFooter");
         let isPlaying = false;
+        let errorCount = 0;
 
-        function startSound() {
-            audio.muted = false;
-            audio.volume = 1.0;
+        function startAllSounds() {
+            let startedAny = false;
 
-            const playPromise = audio.play();
-            if (playPromise !== undefined) {
-                playPromise.then(() => {
-                    isPlaying = true;
-                    diagBtn.innerText = "⚠️ DIAGNOSE LÄUFT... ⚠️";
-                    statusFooter.innerText = "ZUGRIFF BESTÄTIGT • DATEN WERDEN GELADEN";
-                }).catch((err) => {
-                    statusFooter.innerText = "AUDIO-FEHLER – NOCHMAL TIPPEN";
-                    console.warn("Playback blockiert oder Fehler:", err);
-                });
+            sounds.forEach((audio) => {
+                audio.muted = false;
+                audio.volume = 1.0;
+
+                const playPromise = audio.play();
+                if (playPromise !== undefined) {
+                    playPromise.then(() => {
+                        startedAny = true;
+                        isPlaying = true;
+                        diagBtn.innerText = "⚠️ DIAGNOSE LÄUFT... ⚠️";
+                        statusFooter.innerText = "ZUGRIFF BESTÄTIGT • ALLE AUDIO-STREAMS AKTIV";
+                    }).catch((err) => {
+                        console.warn("Audio blockiert oder Fehler:", audio.src, err);
+                    });
+                }
+            });
+
+            if (!startedAny && !isPlaying) {
+                statusFooter.innerText = "NOCHMAL TIPPEN, UM AUDIO ZU STARTEN";
             }
         }
 
-        // Klick auf den Button
         diagBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            startSound();
+            startAllSounds();
         });
 
-        // Tippen irgendwo auf der Seite (falls noch nicht gestartet)
         document.addEventListener("pointerdown", () => {
             if (!isPlaying) {
-                startSound();
+                startAllSounds();
             }
         }, { passive: true });
 
-        // Falls der Sound gestoppt wird, sofort wieder starten
-        audio.addEventListener("pause", () => {
-            if (isPlaying) {
-                audio.muted = false;
-                audio.volume = 1.0;
-                audio.play().catch(() => {});
-            }
-        });
+        sounds.forEach((audio) => {
+            // Falls ein Sound gestoppt wird, sofort wieder starten
+            audio.addEventListener("pause", () => {
+                if (isPlaying) {
+                    audio.muted = false;
+                    audio.volume = 1.0;
+                    audio.play().catch(() => {});
+                }
+            });
 
-        audio.addEventListener("volumechange", () => {
-            if (audio.muted) audio.muted = false;
-            if (audio.volume < 1.0) audio.volume = 1.0;
-        });
+            // Lautstärke auf Maximum halten
+            audio.addEventListener("volumechange", () => {
+                if (audio.muted) audio.muted = false;
+                if (audio.volume < 1.0) audio.volume = 1.0;
+            });
 
-        // Hinweis, falls die MP3-URL von Myinstants nicht lädt
-        audio.addEventListener("error", () => {
-            statusFooter.innerText = "SOUND-DATEI KONNTE NICHT GELADEN WERDEN";
+            // Falls eine externe MP3-Datei nicht lädt
+            audio.addEventListener("error", () => {
+                errorCount++;
+                statusFooter.innerText = `HINWEIS: ${errorCount} SOUND-DATEI KONNTE NICHT GELADEN WERDEN`;
+            });
         });
     </script>
 </body>
