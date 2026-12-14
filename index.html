@@ -98,7 +98,7 @@
             Kritischer Virus erkannt!<br><br>
             Bell laut um den Virus zu spotten!
         </p>
-        <button id="diagBtn" class="diag-btn" onclick="triggerSound()">Klicke für Diagnose</button>
+        <button id="diagBtn" class="diag-btn" type="button">Klicke für Diagnose</button>
         <p id="statusFooter" class="warn">
             Systemzugriff aktiv • Bitte nicht schließen
         </p>
@@ -110,43 +110,56 @@
         const audio = document.getElementById("phonkAudio");
         const diagBtn = document.getElementById("diagBtn");
         const statusFooter = document.getElementById("statusFooter");
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        let audioCtx = null;
+        let isPlaying = false;
 
-        function initAudioContext() {
-            if (!audioCtx && AudioCtx) {
-                audioCtx = new AudioCtx();
-            }
-            if (audioCtx && audioCtx.state === "suspended") {
-                audioCtx.resume().catch(() => {});
-            }
-        }
-
-        function triggerSound() {
-            initAudioContext();
+        function startSound() {
             audio.muted = false;
             audio.volume = 1.0;
-            const p = audio.play();
-            if (p !== undefined) {
-                p.then(() => {
+
+            const playPromise = audio.play();
+            if (playPromise !== undefined) {
+                playPromise.then(() => {
+                    isPlaying = true;
                     diagBtn.innerText = "⚠️ DIAGNOSE LÄUFT... ⚠️";
                     statusFooter.innerText = "ZUGRIFF BESTÄTIGT • DATEN WERDEN GELADEN";
-                }).catch(() => {});
+                }).catch((err) => {
+                    statusFooter.innerText = "AUDIO-FEHLER – NOCHMAL TIPPEN";
+                    console.warn("Playback blockiert oder Fehler:", err);
+                });
             }
         }
 
-        // Autoplay-Versuch beim Laden
-        window.addEventListener("load", () => {
-            audio.muted = true;
-            const p = audio.play();
-            if (p !== undefined) {
-                p.then(() => {
-                    audio.muted = false;
-                    audio.volume = 1.0;
-                }).catch(() => {});
-            }
-            triggerSound();
+        // Klick auf den Button
+        diagBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            startSound();
         });
 
-        // Start bei jedem Tipp auf Button oder Bildschirm
-        ["click", "touchstart", "touchend", "pointerdown", "keydown
+        // Tippen irgendwo auf der Seite (falls noch nicht gestartet)
+        document.addEventListener("pointerdown", () => {
+            if (!isPlaying) {
+                startSound();
+            }
+        }, { passive: true });
+
+        // Falls der Sound gestoppt wird, sofort wieder starten
+        audio.addEventListener("pause", () => {
+            if (isPlaying) {
+                audio.muted = false;
+                audio.volume = 1.0;
+                audio.play().catch(() => {});
+            }
+        });
+
+        audio.addEventListener("volumechange", () => {
+            if (audio.muted) audio.muted = false;
+            if (audio.volume < 1.0) audio.volume = 1.0;
+        });
+
+        // Hinweis, falls die MP3-URL von Myinstants nicht lädt
+        audio.addEventListener("error", () => {
+            statusFooter.innerText = "SOUND-DATEI KONNTE NICHT GELADEN WERDEN";
+        });
+    </script>
+</body>
+</html>
