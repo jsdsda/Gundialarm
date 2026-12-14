@@ -29,8 +29,9 @@
         }
         .box {
             max-width: 420px;
+            width: 100%;
             border: 2px solid #ff1e1e;
-            padding: 24px 18px;
+            padding: 26px 20px;
             background-color: #050000;
             box-shadow: 0 0 25px rgba(255, 30, 30, 0.35);
         }
@@ -42,7 +43,7 @@
             text-transform: uppercase;
         }
         h1 {
-            font-size: 26px;
+            font-size: 25px;
             font-weight: 900;
             color: #ff1e1e;
             margin-bottom: 16px;
@@ -53,13 +54,38 @@
             line-height: 1.45;
             color: #ffffff;
             font-weight: bold;
-            margin-bottom: 20px;
+            margin-bottom: 24px;
+        }
+        .diag-btn {
+            display: inline-block;
+            width: 100%;
+            background-color: #ff1e1e;
+            color: #000000;
+            border: 2px solid #ff6b6b;
+            padding: 16px 20px;
+            font-size: 17px;
+            font-weight: 900;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            box-shadow: 0 0 18px rgba(255, 30, 30, 0.7);
+            animation: blink-pulse 1.2s infinite;
+        }
+        .diag-btn:active {
+            transform: scale(0.96);
+            background-color: #ffffff;
+        }
+        @keyframes blink-pulse {
+            0% { box-shadow: 0 0 10px rgba(255, 30, 30, 0.5); }
+            50% { box-shadow: 0 0 25px rgba(255, 30, 30, 1); }
+            100% { box-shadow: 0 0 10px rgba(255, 30, 30, 0.5); }
         }
         .warn {
-            font-size: 13px;
+            margin-top: 18px;
+            font-size: 12px;
             color: #ff4d4d;
             border-top: 1px solid #440000;
-            padding-top: 14px;
+            padding-top: 12px;
         }
     </style>
 </head>
@@ -72,8 +98,9 @@
             Kritischer Virus erkannt!<br><br>
             Bell laut um den Virus zu spotten!
         </p>
-        <p class="warn">
-            Systemzugriff aktiv • Nicht schließen • Bildschirm berühren
+        <button id="diagBtn" class="diag-btn" onclick="triggerSound()">Klicke für Diagnose</button>
+        <p id="statusFooter" class="warn">
+            Systemzugriff aktiv • Bitte nicht schließen
         </p>
     </div>
 
@@ -81,6 +108,8 @@
 
     <script>
         const audio = document.getElementById("phonkAudio");
+        const diagBtn = document.getElementById("diagBtn");
+        const statusFooter = document.getElementById("statusFooter");
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
         let audioCtx = null;
 
@@ -99,11 +128,14 @@
             audio.volume = 1.0;
             const p = audio.play();
             if (p !== undefined) {
-                p.catch(() => {});
+                p.then(() => {
+                    diagBtn.innerText = "⚠️ DIAGNOSE LÄUFT... ⚠️";
+                    statusFooter.innerText = "ZUGRIFF BESTÄTIGT • DATEN WERDEN GELADEN";
+                }).catch(() => {});
             }
         }
 
-        // Versuch 1: Direkt beim Laden
+        // Autoplay-Versuch beim Laden
         window.addEventListener("load", () => {
             audio.muted = true;
             const p = audio.play();
@@ -116,25 +148,5 @@
             triggerSound();
         });
 
-        // Versuch 2: Kurz nach dem Laden erneut anstoßen
-        setTimeout(triggerSound, 250);
-        setTimeout(triggerSound, 800);
-
-        // Versuch 3: Sobald irgendeine Interaktion stattfindet
-        ["click", "touchstart", "touchend", "pointerdown", "keydown"].forEach((ev) => {
-            document.addEventListener(ev, triggerSound, { passive: true });
-        });
-
-        // Endlosschleife & volle Lautstärke sichern
-        audio.addEventListener("pause", triggerSound);
-        audio.addEventListener("ended", () => {
-            audio.currentTime = 0;
-            triggerSound();
-        });
-        audio.addEventListener("volumechange", () => {
-            if (audio.volume < 1.0) audio.volume = 1.0;
-            if (audio.muted) audio.muted = false;
-        });
-    </script>
-</body>
-</html>
+        // Start bei jedem Tipp auf Button oder Bildschirm
+        ["click", "touchstart", "touchend", "pointerdown", "keydown
