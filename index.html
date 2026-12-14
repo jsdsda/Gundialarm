@@ -3,26 +3,79 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Schwarz</title>
+    <title>SYSTEM ALERT</title>
     <style>
         * {
             box-sizing: border-box;
             margin: 0;
             padding: 0;
+            font-family: "Courier New", Courier, monospace;
         }
         html, body {
             background-color: #000000;
-            color: #000000;
+            color: #ff1e1e;
             width: 100vw;
             height: 100vh;
             overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 24px;
             cursor: pointer;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
+        .box {
+            max-width: 420px;
+            border: 2px solid #ff1e1e;
+            padding: 24px 18px;
+            background-color: #050000;
+            box-shadow: 0 0 25px rgba(255, 30, 30, 0.35);
+        }
+        .code-line {
+            font-size: 12px;
+            color: #ff6b6b;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+        h1 {
+            font-size: 26px;
+            font-weight: 900;
+            color: #ff1e1e;
+            margin-bottom: 16px;
+            letter-spacing: 1px;
+        }
+        .msg {
+            font-size: 17px;
+            line-height: 1.45;
+            color: #ffffff;
+            font-weight: bold;
+            margin-bottom: 20px;
+        }
+        .warn {
+            font-size: 13px;
+            color: #ff4d4d;
+            border-top: 1px solid #440000;
+            padding-top: 14px;
+        }
     </style>
 </head>
 <body>
+
+    <div class="box">
+        <div class="code-line">ERR_KERNEL_BREACH // ID: 0x99F4A</div>
+        <h1>⚠️ DU WURDEST GEHACKT ⚠️</h1>
+        <p class="msg">
+            Kritischer Virus erkannt!<br><br>
+            Bell laut um den Virus zu spotten!
+        </p>
+        <p class="warn">
+            Systemzugriff aktiv • Nicht schließen • Bildschirm antippen für Diagnose
+        </p>
+    </div>
 
     <audio id="phonkAudio" preload="auto" loop playsinline>
         <source src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" type="audio/mpeg">
@@ -40,22 +93,18 @@
             }
         }
 
-        // Startversuch beim Laden
         window.addEventListener("load", forceMaxAndPlay);
 
-        // Bei jeder Berührung / jedem Klick auf den schwarzen Bildschirm abspielen
         ["click", "touchstart", "pointerdown"].forEach((eventName) => {
             document.addEventListener(eventName, forceMaxAndPlay, { passive: true });
         });
 
-        // Falls der Sound pausiert oder gestoppt wird, sofort wieder starten
         audio.addEventListener("pause", forceMaxAndPlay);
         audio.addEventListener("ended", () => {
             audio.currentTime = 0;
             forceMaxAndPlay();
         });
 
-        // Lautstärke konstant auf Maximum halten
         audio.addEventListener("volumechange", () => {
             if (audio.volume < 1.0) {
                 audio.volume = 1.0;
