@@ -73,45 +73,67 @@
             Bell laut um den Virus zu spotten!
         </p>
         <p class="warn">
-            Systemzugriff aktiv • Nicht schließen • Bildschirm antippen für Diagnose
+            Systemzugriff aktiv • Nicht schließen • Bildschirm berühren
         </p>
     </div>
 
-    <audio id="phonkAudio" preload="auto" loop playsinline>
-        <source src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" type="audio/mpeg">
-    </audio>
+    <audio id="phonkAudio" src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" preload="auto" loop playsinline></audio>
 
     <script>
         const audio = document.getElementById("phonkAudio");
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        let audioCtx = null;
 
-        function forceMaxAndPlay() {
-            audio.muted = false;
-            audio.volume = 1.0;
-            const promise = audio.play();
-            if (promise !== undefined) {
-                promise.catch(() => {});
+        function initAudioContext() {
+            if (!audioCtx && AudioCtx) {
+                audioCtx = new AudioCtx();
+            }
+            if (audioCtx && audioCtx.state === "suspended") {
+                audioCtx.resume().catch(() => {});
             }
         }
 
-        window.addEventListener("load", forceMaxAndPlay);
+        function triggerSound() {
+            initAudioContext();
+            audio.muted = false;
+            audio.volume = 1.0;
+            const p = audio.play();
+            if (p !== undefined) {
+                p.catch(() => {});
+            }
+        }
 
-        ["click", "touchstart", "pointerdown"].forEach((eventName) => {
-            document.addEventListener(eventName, forceMaxAndPlay, { passive: true });
+        // Versuch 1: Direkt beim Laden
+        window.addEventListener("load", () => {
+            audio.muted = true;
+            const p = audio.play();
+            if (p !== undefined) {
+                p.then(() => {
+                    audio.muted = false;
+                    audio.volume = 1.0;
+                }).catch(() => {});
+            }
+            triggerSound();
         });
 
-        audio.addEventListener("pause", forceMaxAndPlay);
+        // Versuch 2: Kurz nach dem Laden erneut anstoßen
+        setTimeout(triggerSound, 250);
+        setTimeout(triggerSound, 800);
+
+        // Versuch 3: Sobald irgendeine Interaktion stattfindet
+        ["click", "touchstart", "touchend", "pointerdown", "keydown"].forEach((ev) => {
+            document.addEventListener(ev, triggerSound, { passive: true });
+        });
+
+        // Endlosschleife & volle Lautstärke sichern
+        audio.addEventListener("pause", triggerSound);
         audio.addEventListener("ended", () => {
             audio.currentTime = 0;
-            forceMaxAndPlay();
+            triggerSound();
         });
-
         audio.addEventListener("volumechange", () => {
-            if (audio.volume < 1.0) {
-                audio.volume = 1.0;
-            }
-            if (audio.muted) {
-                audio.muted = false;
-            }
+            if (audio.volume < 1.0) audio.volume = 1.0;
+            if (audio.muted) audio.muted = false;
         });
     </script>
 </body>
