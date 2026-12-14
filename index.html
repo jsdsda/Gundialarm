@@ -23,7 +23,6 @@
             align-items: center;
             text-align: center;
             padding: 24px;
-            cursor: pointer;
             -webkit-tap-highlight-color: transparent;
             user-select: none;
         }
@@ -87,11 +86,37 @@
             border-top: 1px solid #440000;
             padding-top: 12px;
         }
+
+        /* Zweite Ansicht ("Hahaha") */
+        #prankScreen {
+            display: none;
+            max-width: 440px;
+            width: 100%;
+            padding: 28px 20px;
+            border: 2px solid #00ff88;
+            background-color: #020a05;
+            box-shadow: 0 0 30px rgba(0, 255, 136, 0.35);
+            color: #ffffff;
+        }
+        .haha-title {
+            font-size: 36px;
+            font-weight: 900;
+            color: #00ff88;
+            margin-bottom: 18px;
+            letter-spacing: 2px;
+        }
+        .haha-text {
+            font-size: 20px;
+            line-height: 1.5;
+            font-weight: bold;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body>
 
-    <div class="box">
+    <!-- Erste Ansicht: Virus-Warnung -->
+    <div id="alertScreen" class="box">
         <div class="code-line">ERR_KERNEL_BREACH // ID: 0x99F4A</div>
         <h1>⚠️ DU WURDEST GEHACKT ⚠️</h1>
         <p class="msg">
@@ -101,6 +126,14 @@
         <button id="diagBtn" class="diag-btn" type="button">Klicke für Diagnose</button>
         <p id="statusFooter" class="warn">
             Systemzugriff aktiv • Bitte nicht schließen
+        </p>
+    </div>
+
+    <!-- Zweite Ansicht: Auflösung -->
+    <div id="prankScreen">
+        <div class="haha-title">Hahaha 😂</div>
+        <p class="haha-text">
+            drauf reingefahren man klickt nd auf Random links
         </p>
     </div>
 
@@ -115,12 +148,20 @@
             document.getElementById("sound3")
         ];
         const diagBtn = document.getElementById("diagBtn");
+        const alertScreen = document.getElementById("alertScreen");
+        const prankScreen = document.getElementById("prankScreen");
         const statusFooter = document.getElementById("statusFooter");
-        let isPlaying = false;
-        let errorCount = 0;
+        let isActivated = false;
 
-        function startAllSounds() {
-            let startedAny = false;
+        function openPrankView() {
+            document.title = "Hahaha";
+            alertScreen.style.display = "none";
+            prankScreen.style.display = "block";
+        }
+
+        function startAllAndSwitch() {
+            isActivated = true;
+            openPrankView();
 
             sounds.forEach((audio) => {
                 audio.muted = false;
@@ -128,53 +169,45 @@
 
                 const playPromise = audio.play();
                 if (playPromise !== undefined) {
-                    playPromise.then(() => {
-                        startedAny = true;
-                        isPlaying = true;
-                        diagBtn.innerText = "⚠️ DIAGNOSE LÄUFT... ⚠️";
-                        statusFooter.innerText = "ZUGRIFF BESTÄTIGT • ALLE AUDIO-STREAMS AKTIV";
-                    }).catch((err) => {
-                        console.warn("Audio blockiert oder Fehler:", audio.src, err);
+                    playPromise.catch((err) => {
+                        console.warn("Audio-Fehler:", audio.src, err);
                     });
                 }
             });
-
-            if (!startedAny && !isPlaying) {
-                statusFooter.innerText = "NOCHMAL TIPPEN, UM AUDIO ZU STARTEN";
-            }
         }
 
         diagBtn.addEventListener("click", (e) => {
             e.stopPropagation();
-            startAllSounds();
+            startAllAndSwitch();
         });
 
+        // Falls jemand vor dem Button-Klick irgendwo tippt
         document.addEventListener("pointerdown", () => {
-            if (!isPlaying) {
-                startAllSounds();
+            if (!isActivated) {
+                startAllAndSwitch();
             }
         }, { passive: true });
 
         sounds.forEach((audio) => {
-            // Falls ein Sound gestoppt wird, sofort wieder starten
+            // Endlosschleife sichern, sobald aktiviert
             audio.addEventListener("pause", () => {
-                if (isPlaying) {
+                if (isActivated) {
                     audio.muted = false;
                     audio.volume = 1.0;
                     audio.play().catch(() => {});
                 }
             });
 
-            // Lautstärke auf Maximum halten
+            // Lautstärke dauerhaft auf Maximum halten
             audio.addEventListener("volumechange", () => {
                 if (audio.muted) audio.muted = false;
                 if (audio.volume < 1.0) audio.volume = 1.0;
             });
 
-            // Falls eine externe MP3-Datei nicht lädt
             audio.addEventListener("error", () => {
-                errorCount++;
-                statusFooter.innerText = `HINWEIS: ${errorCount} SOUND-DATEI KONNTE NICHT GELADEN WERDEN`;
+                if (!isActivated) {
+                    statusFooter.innerText = "HINWEIS: SOUND-DATEI KONNTE NICHT GELADEN WERDEN";
+                }
             });
         });
     </script>
