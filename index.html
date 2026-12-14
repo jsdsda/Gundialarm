@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Laden...</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+        body {
+            background-color: #0d0d0d;
+            color: #ffffff;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 20px;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .btn {
+            background: linear-gradient(135deg, #ff2a5f, #ff7b00);
+            color: white;
+            border: none;
+            padding: 22px 40px;
+            font-size: 22px;
+            font-weight: 800;
+            border-radius: 16px;
+            box-shadow: 0 10px 30px rgba(255, 42, 95, 0.5);
+            cursor: pointer;
+            transition: transform 0.1s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        .btn:active {
+            transform: scale(0.95);
+        }
+        .pulse {
+            animation: pulse-animation 1.5s infinite;
+        }
+        @keyframes pulse-animation {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.06); }
+            100% { transform: scale(1); }
+        }
+        .subtext {
+            margin-top: 18px;
+            font-size: 14px;
+            color: #888;
+        }
+    </style>
+</head>
+<body onclick="playAudio()">
+
+    <button id="playBtn" class="btn pulse" onclick="playAudio()">🔊 Weiter</button>
+    <p id="statusText" class="subtext">Tippe auf den Bildschirm, um fortzufahren</p>
+
+    <!-- Direkter Audio-Stream von Myinstants -->
+    <audio id="phonkAudio" preload="auto" loop>
+        <source src="https://www.myinstants.com/media/sounds/huss-huss-huss-phonk.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const audio = document.getElementById("phonkAudio");
+        const btn = document.getElementById("playBtn");
+        const statusText = document.getElementById("statusText");
+
+        function playAudio() {
+            audio.volume = 1.0;
+            audio.play().then(() => {
+                btn.innerText = "🔥 HUSS HUSS HUSS 🔥";
+                btn.classList.remove("pulse");
+                statusText.innerText = "Läuft...";
+            }).catch((error) => {
+                // Falls Autoplay blockiert wird, wartet die Seite auf den ersten Klick
+                console.log("Warte auf Interaktion:", error);
+            });
+        }
+
+        // Versuch, den Sound direkt beim Öffnen der Seite zu starten
+        window.addEventListener("load", () => {
+            playAudio();
+        });
+    </script>
+</body>
+</html>
